@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassFlow — Online Class Routine Management System</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <!-- Toast notification container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- AUTH VIEW (ALWAYS SHOWN FIRST) -->
+  <section id="login-view" class="login-shell">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-crest" aria-hidden="true">CF</div>
+        <div>
+          <h1>ClassFlow</h1>
+          <p class="subtitle">Online Class Routine &amp; Academic Schedule Portal</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-btn-signin" class="auth-tab active" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" id="tab-btn-signup" class="auth-tab" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <form id="login-form" class="login-form" novalidate>
+        <div id="login-error" class="alert-banner alert-error hidden" role="alert"></div>
+        <div id="login-success" class="alert-banner alert-success hidden" role="status"></div>
+
+        <div class="field">
+          <label for="login-semester">Semester *</label>
+          <select id="login-semester" name="semester" required>
+            <option value="">Select Semester (1st – 8th)...</option>
+            <option value="1">1st Semester</option>
+            <option value="2">2nd Semester</option>
+            <option value="3">3rd Semester</option>
+            <option value="4">4th Semester</option>
+            <option value="5">5th Semester</option>
+            <option value="6">6th Semester</option>
+            <option value="7">7th Semester</option>
+            <option value="8">8th Semester</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="login-username">Username or Email *</label>
+          <input
+            id="login-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            placeholder="Enter your username or email"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password *</label>
+          <div class="password-wrap">
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              required
+            />
+            <button type="button" id="toggle-password-btn" class="icon-text-btn" aria-label="Show password">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary btn-full">
+          Sign In to ClassFlow
+        </button>
+      </form>
+
+      <!-- CREATE ACCOUNT FORM -->
+      <form id="register-form" class="login-form hidden" novalidate>
+        <div id="register-error" class="alert-banner alert-error hidden" role="alert"></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="reg-role">Role *</label>
+            <select id="reg-role" name="role" required>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="coordinator">Coordinator</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="reg-semester">Semester *</label>
+            <select id="reg-semester" name="semester" required>
+              <option value="">Select Semester...</option>
+              <option value="1">1st Semester</option>
+              <option value="2">2nd Semester</option>
+              <option value="3">3rd Semester</option>
+              <option value="4">4th Semester</option>
+              <option value="5">5th Semester</option>
+              <option value="6">6th Semester</option>
+              <option value="7">7th Semester</option>
+              <option value="8">8th Semester</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="reg-username">Username *</label>
+          <input
+            id="reg-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            placeholder="Choose a unique username (min 3 chars)"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="reg-email">Email (Optional)</label>
+          <input
+            id="reg-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="Optional — allows signing in with email"
+          />
+        </div>
+
+        <div class="field">
+          <label for="reg-password">Password *</label>
+          <input
+            id="reg-password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Minimum 6 characters"
+            required
+          />
+        </div>
+
+        <button type="submit" id="register-submit-btn" class="btn btn-primary btn-full">
+          Create ClassFlow Account
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Header -->
+    <header class="topbar no-print">
+      <div class="topbar-left">
+        <button type="button" id="mobile-menu-btn" class="btn-icon mobile-only" aria-label="Toggle navigation">
+          &#9776;
+        </button>
+        <div class="brand-mini">
+          <span class="brand-crest-sm">CF</span>
+          <div class="brand-text">
+            <strong>ClassFlow</strong>
+            <span>Routine Portal</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="main-nav" id="main-nav" aria-label="Portal & Module Navigation">
+        <button type="button" class="nav-tab portal-nav-btn" data-portal="student" data-tab="student-portal">
+          Student Portal <span class="lock-icon hidden">&#128274;</span>
+        </button>
+        <button type="button" class="nav-tab portal-nav-btn" data-portal="teacher" data-tab="teacher-portal">
+          Teacher Portal <span class="lock-icon hidden">&#128274;</span>
+        </button>
+        <button type="button" class="nav-tab portal-nav-btn" data-portal="coordinator" data-tab="coordinator-portal">
+          Coordinator Portal <span class="lock-icon hidden">&#128274;</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="notifications">
+          Alerts <span id="nav-unread-badge" class="count-pill hidden">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="reports">Reports</button>
+        <button type="button" class="nav-tab coordinator-only hidden" data-tab="audit">Audit Log</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="session-pill" title="Session inactivity countdown">
+          <span class="session-dot"></span>
+          <span id="session-timer-text">15:00</span>
+          <button type="button" id="lock-session-btn" class="link-btn" title="Lock session now">Lock</button>
+        </div>
+        <div class="user-chip">
+          <div class="user-meta">
+            <strong id="user-display-name">Account</strong>
+            <span id="user-display-role" class="role-badge">Role</span>
+          </div>
+          <button type="button" id="logout-btn" class="btn btn-outline btn-sm">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Print Header -->
+    <div class="print-header print-only">
+      <h2>ClassFlow — Official Academic Class Routine</h2>
+      <p id="print-subtitle">Weekly Schedule Summary</p>
+    </div>
+
+    <main class="main-content">
+      <div id="portal-auth-error" class="alert-banner alert-error hidden no-print" role="alert"></div>
+
+      <!-- PORTAL 1: STUDENT PORTAL -->
+      <section id="tab-student-portal" class="tab-panel hidden">
+        <div class="page-header no-print">
+          <div>
+            <h2>Student Portal</h2>
+            <p class="muted-text">Enter your Name, Batch, and Semester to view your personalized class schedule.</p>
+          </div>
+          <div class="header-actions" id="student-export-actions">
+            <button type="button" id="btn-student-csv" class="btn btn-outline btn-sm hidden">Export CSV</button>
+            <button type="button" id="btn-student-print" class="btn btn-outline btn-sm hidden">Print Timetable</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Student Prompt Card (No Pre-Given Student Name) -->
+        <div id="student-prompt-card" class="panel-card no-print">
+          <h3>Enter Your Student Details</h3>
+          <form id="student-profile-form" novalidate>
+            <div id="sp-error" class="alert-banner alert-error hidden"></div>
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="sp-name">Student Name *</label>
+                <input id="sp-name" type="text" placeholder="Enter your full name" required />
+              </div>
+              <div class="field">
+                <label for="sp-batch">Batch / Section *</label>
+                <select id="sp-batch" required>
+                  <option value="">Select Batch...</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sp-semester">Semester *</label>
+                <select id="sp-semester" required>
+                  <option value="1">1st Semester</option>
+                  <option value="2">2nd Semester</option>
+                  <option value="3">3rd Semester</option>
+                  <option value="4">4th Semester</option>
+                  <option value="5">5th Semester</option>
+                  <option value="6">6th Semester</option>
+                  <option value="7">7th Semester</option>
+                  <option value="8">8th Semester</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">View My Routine</button>
+          </form>
+        </div>
+
+        <!-- Submitted Student Identity Banner & Tailored Routine -->
+        <div id="student-routine-section" class="hidden">
+          <div id="student-summary-bar" class="info-box student-summary-bar"></div>
+          <div id="student-live-banner" class="live-banner hidden no-print"></div>
+
+          <div class="filters-card no-print">
+            <div class="filters-grid student-filters-grid">
+              <div class="field-compact">
+                <label for="sf-search">Search</label>
+                <input id="sf-search" type="search" placeholder="Course, faculty, link..." />
+              </div>
+              <div class="field-compact">
+                <label for="sf-day">Day</label>
+                <select id="sf-day">
+                  <option value="All">All Days (Mon–Sat)</option>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                </select>
+              </div>
+              <div class="field-compact">
+                <label for="sf-status">Status</label>
+                <select id="sf-status">
+                  <option value="All">All Statuses</option>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="Rescheduled">Rescheduled</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Extra Class">Extra Class</option>
+                </select>
+              </div>
+              <div class="field-compact" style="display:flex;align-items:flex-end;">
+                <button type="button" id="btn-student-edit-profile" class="btn btn-outline btn-sm">Change Name / Batch / Sem</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="student-mobile-day-pills" class="day-pills mobile-only no-print"></div>
+          <div id="student-timetable-results" class="timetable-results"></div>
+        </div>
+      </section>
+
+      <!-- PORTAL 2: TEACHER PORTAL -->
+      <section id="tab-teacher-portal" class="tab-panel hidden">
+        <div class="page-header no-print">
+          <div>
+            <h2>Teacher Portal</h2>
+            <p class="muted-text">Inspect published teaching schedules across Semesters 1–8 and join live classes.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="btn-teacher-csv" class="btn btn-outline btn-sm">Export CSV</button>
+            <button type="button" id="btn-teacher-print" class="btn btn-outline btn-sm">Print Timetable</button>
+          </div>
+        </div>
+
+        <div id="teacher-live-banner" class="live-banner hidden no-print"></div>
+
+        <div class="filters-card no-print">
+          <div class="filters-grid">
+            <div class="field-compact">
+              <label for="tf-search">Search</label>
+              <input id="tf-search" type="search" placeholder="Course, instructor, batch..." />
+            </div>
+            <div class="field-compact">
+              <label for="tf-semester">Semester</label>
+              <select id="tf-semester">
+                <option value="">All Semesters (1–8)</option>
+              </select>
+            </div>
+            <div class="field-compact">
+              <label for="tf-instructor">Instructor</label>
+              <select id="tf-instructor">
+                <option value="">All Instructors</option>
+              </select>
+            </div>
+            <div class="field-compact">
+              <label for="tf-batch">Batch / Section</label>
+              <select id="tf-batch">
+                <option value="All">All Batches</option>
+              </select>
+            </div>
+            <div class="field-compact">
+              <label for="tf-day">Day</label>
+              <select id="tf-day">
+                <option value="All">All Days</option>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+              </select>
+            </div>
+            <div class="field-compact">
+              <label for="tf-status">Status</label>
+              <select id="tf-status">
+                <option value="All">All Statuses</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Rescheduled">Rescheduled</option>
+                <option value="Cancelled">Cancelled</option>
+                <option value="Extra Class">Extra Class</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="teacher-timetable-results" class="timetable-results"></div>
+      </section>
+
+      <!-- PORTAL 3: COORDINATOR PORTAL -->
+      <section id="tab-coordinator-portal" class="tab-panel hidden">
+        <div class="page-header no-print">
+          <div>
+            <h2>Coordinator Portal</h2>
+            <p class="muted-text">Manage batches, instructors, and conflict-free routines across 1st to 8th Semester.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="btn-export-csv" class="btn btn-outline btn-sm">Export CSV</button>
+            <button type="button" id="btn-print-timetable" class="btn btn-outline btn-sm">Print Timetable</button>
+            <button type="button" id="btn-add-extra" class="btn btn-secondary btn-sm">+ Extra Class</button>
+            <button type="button" id="btn-add-routine" class="btn btn-primary btn-sm">+ Schedule Class</button>
+          </div>
+        </div>
+
+        <div class="sub-tabs no-print">
+          <button type="button" class="sub-tab active" data-coord-pane="routines">Classes &amp; Routines</button>
+          <button type="button" class="sub-tab" data-coord-pane="batches">Manage Batches</button>
+          <button type="button" class="sub-tab" data-coord-pane="instructors">Manage Instructors</button>
+        </div>
+
+        <!-- Coordinator Sub-pane 1: Routines -->
+        <div id="coord-pane-routines" class="coord-pane">
+          <div id="live-class-banner" class="live-banner hidden no-print"></div>
+
+          <div class="filters-card no-print">
+            <div class="filters-grid coord-filters-grid">
+              <div class="field-compact">
+                <label for="filter-search">Search</label>
+                <input id="filter-search" type="search" placeholder="Course, instructor, batch, link..." />
+              </div>
+              <div class="field-compact">
+                <label for="filter-semester">Semester</label>
+                <select id="filter-semester">
+                  <option value="">All Semesters (1–8)</option>
+                </select>
+              </div>
+              <div class="field-compact">
+                <label for="filter-batch">Batch / Section</label>
+                <select id="filter-batch">
+                  <option value="All">All Batches</option>
+                </select>
+              </div>
+              <div class="field-compact">
+                <label for="filter-instructor">Instructor</label>
+                <select id="filter-instructor">
+                  <option value="">All Instructors</option>
+                </select>
+              </div>
+              <div class="field-compact">
+                <label for="filter-day">Day</label>
+                <select id="filter-day">
+                  <option value="All">All Days</option>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                </select>
+              </div>
+              <div class="field-compact">
+                <label for="filter-status">Status</label>
+                <select id="filter-status">
+                  <option value="All">All Statuses</option>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="Rescheduled">Rescheduled</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Extra Class">Extra Class</option>
+                </select>
+              </div>
+              <div class="field-compact">
+                <label for="filter-date">Date (Optional)</label>
+                <input id="filter-date" type="date" />
+              </div>
+            </div>
+
+            <div class="filters-footer">
+              <div class="toggle-group">
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="filter-include-drafts" checked />
+                  <span>Show Drafts</span>
+                </label>
+                <button type="button" id="btn-reset-filters" class="link-btn">Reset Filters</button>
+              </div>
+              <div class="view-switch desktop-only">
+                <button type="button" class="view-btn active" data-view="grid">Weekly Grid</button>
+                <button type="button" class="view-btn" data-view="cards">List / Cards</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="mobile-day-pills" class="day-pills mobile-only no-print" aria-label="Quick day selector"></div>
+          <div id="timetable-results" class="timetable-results"></div>
+        </div>
+
+        <!-- Coordinator Sub-pane 2: Batches -->
+        <div id="coord-pane-batches" class="coord-pane hidden">
+          <div class="reports-two-col">
+            <div class="panel-card">
+              <h3>Add New Batch / Section</h3>
+              <form id="add-batch-form" novalidate>
+                <div id="batch-form-error" class="alert-banner alert-error hidden"></div>
+                <div class="field">
+                  <label for="bf-name">Batch Name *</label>
+                  <input id="bf-name" type="text" placeholder="e.g., CSE-C, AIML-A" required />
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="bf-dept">Department *</label>
+                    <input id="bf-dept" type="text" placeholder="e.g., CSE, IT, ECE" required />
+                  </div>
+                  <div class="field">
+                    <label for="bf-count">Student Count *</label>
+                    <input id="bf-count" type="number" min="1" max="500" value="60" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Batch</button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <h3>Existing Batches</h3>
+              <div id="batches-manage-list" class="table-responsive"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coordinator Sub-pane 3: Instructors -->
+        <div id="coord-pane-instructors" class="coord-pane hidden">
+          <div class="reports-two-col">
+            <div class="panel-card">
+              <h3>Add New Instructor</h3>
+              <form id="add-instructor-form" novalidate>
+                <div id="inst-form-error" class="alert-banner alert-error hidden"></div>
+                <div class="field">
+                  <label for="if-name">Full Name *</label>
+                  <input id="if-name" type="text" placeholder="e.g., Dr. Rohan Sen" required />
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="if-dept">Department *</label>
+                    <input id="if-dept" type="text" placeholder="e.g., CSE, IT, ECE" required />
+                  </div>
+                  <div class="field">
+                    <label for="if-desig">Designation *</label>
+                    <input id="if-desig" type="text" value="Assistant Professor" required />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="if-email">Email (Optional)</label>
+                  <input id="if-email" type="email" placeholder="faculty@classflow.edu" />
+                </div>
+                <button type="submit" class="btn btn-primary">Add Instructor</button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <h3>Existing Instructors</h3>
+              <div id="instructors-manage-list" class="table-responsive"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: NOTIFICATIONS & ALERTS -->
+      <section id="tab-notifications" class="tab-panel hidden">
+        <div class="page-header">
+          <div>
+            <h2>Notifications &amp; Schedule Alerts</h2>
+            <p class="muted-text">Real-time updates for added, rescheduled, cancelled, and link-updated classes.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="btn-mark-all-read" class="btn btn-outline btn-sm">Mark All Read</button>
+          </div>
+        </div>
+
+        <div class="filters-card">
+          <div class="filters-footer">
+            <div class="toggle-group">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="notif-unread-only" />
+                <span>Unread Only</span>
+              </label>
+              <select id="notif-semester-filter" class="select-sm">
+                <option value="">All Semesters</option>
+              </select>
+              <select id="notif-category-filter" class="select-sm">
+                <option value="">All Alert Types</option>
+                <option value="added">New Class Added</option>
+                <option value="rescheduled">Rescheduled</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="extra_class">Extra Class</option>
+                <option value="link_updated">Link Updated</option>
+                <option value="published">Published</option>
+              </select>
+            </div>
+            <span id="notif-summary-text" class="muted-text"></span>
+          </div>
+        </div>
+
+        <div id="notifications-list" class="notifications-list"></div>
+      </section>
+
+      <!-- TAB: REPORTS & ANALYTICS -->
+      <section id="tab-reports" class="tab-panel hidden">
+        <div class="page-header">
+          <div>
+            <h2>Reports, Analytics &amp; Change Log</h2>
+            <p class="muted-text">Semester &amp; section-wise load, unscheduled slots, and routine revision history.</p>
+          </div>
+          <div class="header-actions">
+            <select id="report-semester-filter" class="select-sm">
+              <option value="">All Semesters</option>
+            </select>
+            <select id="report-batch-filter" class="select-sm">
+              <option value="All">All Sections</option>
+            </select>
+            <button type="button" id="btn-report-csv" class="btn btn-outline btn-sm">Download CSV</button>
+            <button type="button" id="btn-report-print" class="btn btn-primary btn-sm">Print Report</button>
+          </div>
+        </div>
+
+        <div id="kpi-grid" class="kpi-grid"></div>
+
+        <div class="reports-two-col">
+          <div class="panel-card">
+            <h3>Section-Wise Routine Summary</h3>
+            <div class="table-responsive" id="section-summary-table"></div>
+          </div>
+          <div class="panel-card">
+            <h3>Instructor Workload Distribution</h3>
+            <div class="table-responsive" id="instructor-workload-table"></div>
+          </div>
+        </div>
+
+        <div class="reports-two-col">
+          <div class="panel-card">
+            <h3>Unscheduled Standard Slots (Mon–Fri)</h3>
+            <div id="unscheduled-slots-box"></div>
+          </div>
+          <div class="panel-card">
+            <h3>Conflict Health Check</h3>
+            <div id="conflict-health-box"></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Schedule Change History Log</h3>
+          <div class="table-responsive" id="change-log-table"></div>
+        </div>
+      </section>
+
+      <!-- TAB: SECURITY AUDIT LOG (COORDINATOR ONLY) -->
+      <section id="tab-audit" class="tab-panel hidden">
+        <div class="page-header">
+          <div>
+            <h2>Security &amp; Activity Audit Log</h2>
+            <p class="muted-text">Tracks registrations, logins, failed attempts, timeouts, unauthorized access, and edits.</p>
+          </div>
+          <div class="header-actions">
+            <select id="audit-action-filter" class="select-sm">
+              <option value="All">All Events</option>
+              <option value="USER_REGISTER">User Registered</option>
+              <option value="LOGIN_SUCCESS">Login Success</option>
+              <option value="LOGIN_FAILED">Login Failed</option>
+              <option value="LOGOUT">Logout</option>
+              <option value="SESSION_TIMEOUT">Session Timeout</option>
+              <option value="REAUTH_SUCCESS">Re-auth Success</option>
+              <option value="UNAUTHORIZED_ACCESS">Unauthorized Access</option>
+              <option value="BATCH_CREATE">Batch Added</option>
+              <option value="BATCH_DELETE">Batch Deleted</option>
+              <option value="INSTRUCTOR_CREATE">Instructor Added</option>
+              <option value="INSTRUCTOR_DELETE">Instructor Deleted</option>
+              <option value="ROUTINE_CREATE">Routine Created</option>
+              <option value="ROUTINE_UPDATE">Routine Updated</option>
+              <option value="ROUTINE_RESCHEDULE">Routine Rescheduled</option>
+              <option value="ROUTINE_CANCEL">Routine Cancelled</option>
+              <option value="ROUTINE_PUBLISH">Routine Published</option>
+              <option value="ROUTINE_DELETE">Routine Deleted</option>
+            </select>
+            <button type="button" id="btn-refresh-audit" class="btn btn-outline btn-sm">Refresh</button>
+          </div>
+        </div>
+        <div class="panel-card">
+          <div class="table-responsive" id="audit-log-table"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT ROUTINE -->
+  <div id="routine-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="routine-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="routine-modal-title">Schedule Class</h3>
+        <button type="button" class="close-btn" data-close-modal="routine-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="routine-form" novalidate>
+        <input type="hidden" id="rf-id" />
+        <div id="rf-error" class="alert-banner alert-error hidden"></div>
+        <div id="rf-conflict-box" class="alert-banner alert-warning hidden"></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="rf-semester">Semester *</label>
+            <select id="rf-semester" required></select>
+          </div>
+          <div class="field">
+            <label for="rf-batch">Batch / Section *</label>
+            <select id="rf-batch" required></select>
+          </div>
+          <div class="field">
+            <label for="rf-course">Course / Subject *</label>
+            <select id="rf-course" required></select>
+          </div>
+          <div class="field">
+            <label for="rf-instructor">Instructor *</label>
+            <select id="rf-instructor" required></select>
+          </div>
+          <div class="field">
+            <label for="rf-status">Class Status *</label>
+            <select id="rf-status" required>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Extra Class">Extra Class</option>
+              <option value="Rescheduled">Rescheduled</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rf-day">Day of Week *</label>
+            <select id="rf-day" required>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rf-date">Specific Date (Optional)</label>
+            <input id="rf-date" type="date" />
+          </div>
+          <div class="field">
+            <label for="rf-slot-preset">Quick Standard Slot</label>
+            <select id="rf-slot-preset">
+              <option value="">Custom time...</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="rf-start">Start Time *</label>
+              <input id="rf-start" type="time" required />
+            </div>
+            <div class="field">
+              <label for="rf-end">End Time *</label>
+              <input id="rf-end" type="time" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="rf-mode">Delivery Mode *</label>
+            <select id="rf-mode" required>
+              <option value="Online">Online (Zoom / Meet / Teams)</option>
+              <option value="Offline">Offline (Classroom / Lab)</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rf-link">Meeting Link (https://...) or Room *</label>
+            <input id="rf-link" type="text" placeholder="https://meet.google.com/... or Room 201" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rf-notes">Topic / Notes / Reason</label>
+          <input id="rf-notes" type="text" placeholder="Optional lecture topic or schedule note" />
+        </div>
+
+        <label class="checkbox-inline">
+          <input type="checkbox" id="rf-published" checked />
+          <span>Publish immediately (visible in Teacher &amp; Student Portals and triggers alert)</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="routine-modal">Cancel</button>
+          <button type="submit" id="rf-submit-btn" class="btn btn-primary">Save Class</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RESCHEDULE CLASS -->
+  <div id="reschedule-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reschedule-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="reschedule-modal-title">Reschedule Class</h3>
+        <button type="button" class="close-btn" data-close-modal="reschedule-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="reschedule-form" novalidate>
+        <input type="hidden" id="rs-id" />
+        <div id="rs-summary" class="info-box"></div>
+        <div id="rs-error" class="alert-banner alert-error hidden"></div>
+        <div id="rs-conflict-box" class="alert-banner alert-warning hidden"></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="rs-day">New Day *</label>
+            <select id="rs-day" required>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rs-date">New Specific Date (Optional)</label>
+            <input id="rs-date" type="date" />
+          </div>
+          <div class="field">
+            <label for="rs-start">New Start Time *</label>
+            <input id="rs-start" type="time" required />
+          </div>
+          <div class="field">
+            <label for="rs-end">New End Time *</label>
+            <input id="rs-end" type="time" required />
+          </div>
+          <div class="field">
+            <label for="rs-mode">Delivery Mode *</label>
+            <select id="rs-mode" required>
+              <option value="Online">Online</option>
+              <option value="Offline">Offline</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rs-link">Updated Room / Meeting Link *</label>
+            <input id="rs-link" type="text" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="rs-reason">Reason for Rescheduling *</label>
+          <input id="rs-reason" type="text" placeholder="e.g., Faculty attending department meeting" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="reschedule-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Reschedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMATION DIALOG -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="confirm-title">Confirm Action</h3>
+        <button type="button" class="close-btn" data-close-modal="confirm-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message"></p>
+        <div id="confirm-reason-wrap" class="field hidden">
+          <label for="confirm-reason-input">Reason *</label>
+          <input id="confirm-reason-input" type="text" placeholder="Enter reason (min 3 characters)..." />
+        </div>
+        <div id="confirm-error" class="alert-banner alert-error hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="confirm-modal">Back</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLASS HISTORY -->
+  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="history-title">Class Revision History</h3>
+        <button type="button" class="close-btn" data-close-modal="history-modal" aria-label="Close">&times;</button>
+      </div>
+      <div id="history-body" class="modal-body history-timeline"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="history-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RE-AUTHENTICATION (SESSION TIMEOUT / LOCK) -->
+  <div id="reauth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reauth-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="reauth-title">Session Locked — Re-authenticate</h3>
+      </div>
+      <form id="reauth-form" novalidate>
+        <p id="reauth-message" class="muted-text">
+          Your session timed out due to inactivity. Enter your password to continue securely.
+        </p>
+        <div id="reauth-error" class="alert-banner alert-error hidden"></div>
+        <div class="field">
+          <label>Account</label>
+          <input id="reauth-username" type="text" readonly />
+        </div>
+        <div class="field">
+          <label for="reauth-password">Password</label>
+          <input id="reauth-password" type="password" placeholder="Enter password to unlock" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="reauth-signout-btn" class="btn btn-outline">Sign Out</button>
+          <button type="submit" class="btn btn-primary">Unlock Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
